@@ -1,0 +1,15 @@
+import{View,FONT}from'./view.js';import{Run,Bot}from'./run.js';import{SPECS}from'./phys.js';import{LEVELS}from'./levels/index.js';import{endless}from'./levels/endless.js';
+const cv=document.querySelector('canvas');const v=new View(cv,'high');window.V=v;let cur=null,C=null,run=null;
+window.shot=async(o)=>{await document.fonts.load('700 40px Marhey','زعتر');if(cur!==o.level){C=typeof o.level==='string'?endless(+o.level.split('/')[0],+o.level.split('/')[1]):LEVELS.find(l=>l.id===o.level).make();v.load(C);cur=o.level}
+  const S=SPECS[o.wheel||'cheese'];run=new Run(C,S,.5);if(v.wk!==(o.wheel||'cheese'))v.setWheel(o.wheel||'cheese',S);v.mouse.setHat(o.hat||'none');const b=new Bot(run,{});v.snap(run);v.f.y=run.wh.p[1]+.75;
+  const DT=1/60;let i=0;const tgt=o.s;for(;i<60*200;i++){if(o.t!=null&&i>=o.t*60)break;if(tgt!=null&&run.s>=tgt)break;const c=o.idle?{dx:0,dz:0,m:0,jump:false}:b.ctrl(DT);run.step(DT,c);v.t+=DT;const w=run.wh;if(!o.menu){v.wt=run.W.t;for(const f of v.fx)f.u(DT,v.t);v.bods();v.debStep(DT,w);v.parts(DT);v.camera(DT,run,o);
+      const mo=v.mouse;mo.pose(DT,{speed:0,spin:w.w*w.R,lean:w.phi,charge:w.ch,gnd:w.gnd,vy:w.v[1],turn:w.Om,state:w.st,sT:w.sT,acc:0},w.R)}run.ev.length=0}
+  if(o.crash){run.wh.safe=0;run.wh.crash('t');for(let k=0;k<o.crash*60;k++){run.step(DT,{dx:0,dz:0,m:0,jump:false});v.frame(DT,run,o)}}
+  if(o.menu){o.snap=1;for(let k=0;k<20;k++)v.frame(DT,run,o)}
+  if(o.cam){const f=v.camera;v.camera=()=>{v.cam.position.set(...o.cam.p);v.cam.fov=o.cam.f||60;v.cam.updateProjectionMatrix();v.cam.lookAt(...o.cam.l);v.dir.set(0,0,-1);if(o.cam.far){v.S.fog.near=500;v.S.fog.far=900}};v.f.set(...o.cam.l);v.frame(DT,run,o);v.camera=f}else v.frame(DT,run,o);
+  const q=v.r.info.render;return{s:run.s,p:run.wh.p,t:run.time,calls:q.calls,tris:q.triangles,falls:run.falls}};
+import*as T from'three';import{Mouse,wheelMesh}from'./hero.js';
+window.icon=async(kind,k,size=200)=>{const c=document.createElement('canvas');c.width=c.height=size;const r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;const S=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.05,50);const pm=new T.PMREMGenerator(r);const th=LEVELS[0].make().theme;v.envs.kitchen=null;const E=(()=>{const a=v.pm;v.pm=pm;v.envs={};const t=v.env(th);v.pm=a;v.envs={};return t})();S.environment=E;S.environmentIntensity=.8;const l=new T.DirectionalLight('#fff1d6',3.2);l.position.set(-2,3,kind==='hat'?-3:2.4);S.add(l,new T.HemisphereLight('#ffffff','#c7a987',1));
+  if(kind==='wheel'){const m=wheelMesh(k,SPECS[k]);S.add(m);cam.position.set(2.1,.75,1.75);cam.lookAt(0,0,0)}else{const m=new Mouse;m.setHat(k);S.add(m.g);for(let i=0;i<30;i++)m.pose(1/60,{speed:0,spin:0,lean:0,charge:-1,gnd:true,vy:0,turn:0,state:'ride',sT:0,acc:0,look:1},.5);m.blink=2;for(const e of m.eyes)e.scale.set(1,1,1);const q=new T.Vector3;m.head.getWorldPosition(q);cam.position.set(q.x+.55,q.y+.2,q.z-1.75);cam.lookAt(q.x,q.y+.1,q.z)}
+  r.render(S,cam);const u=c.toDataURL('image/png');r.dispose();r.forceContextLoss();return u};
+window.ready=1;
